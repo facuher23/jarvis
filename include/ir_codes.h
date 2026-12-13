@@ -32,3 +32,12 @@ constexpr RemoteCodes PANASONIC_AUDIO = {
     {decode_type_t::UNKNOWN, 0, 0},  // volume down
     {decode_type_t::UNKNOWN, 0, 0},  // mute
 };
+
+// Panasonic/Kaseikyo 48-bit: 0x4004 | device | subdevice | function | checksum
+// checksum = device ^ subdevice ^ function
+inline IrCode panasonicCode(uint8_t dev, uint8_t sub, uint8_t fn) {
+  uint8_t chk = dev ^ sub ^ fn;
+  uint64_t v = (0x4004ULL << 32) | ((uint64_t)dev << 24) |
+               ((uint64_t)sub << 16) | ((uint64_t)fn << 8) | chk;
+  return {PANASONIC, v, 48};
+}
