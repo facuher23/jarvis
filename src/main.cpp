@@ -26,7 +26,7 @@ String line;
 
 void printHelp() {
   Serial.println(F("learn | tv <power|up|down|mute> | audio <power|up|down|mute>"));
-  Serial.println(F("send <PROTOCOL> <hex> <bits> | scan <dev> <sub> [start] [end] | stop | status"));
+  Serial.println(F("blink <gpio> | send <PROTOCOL> <hex> <bits> | scan <dev> <sub> [start] [end] | stop | status"));
 }
 
 void runDevice(IrDevice& d, const String& action) {
@@ -53,7 +53,22 @@ void handle(String cmd) {
                             : F("learn OFF"));
   } else if (head == "tv") runDevice(tv, rest);
   else if (head == "audio") runDevice(audio, rest);
-  else if (head == "stop") {
+  else if (head == "blink") {
+    // blink <gpio> : toggles a pin 10 s to check wiring with a visible LED
+    int g = rest.toInt();
+    if (g < 0 || g > 21 || rest.isEmpty()) {
+      Serial.println(F("usage: blink <gpio 0-21>"));
+      return;
+    }
+    Serial.printf("blinking GPIO%d for 10 s...\n", g);
+    pinMode(g, OUTPUT);
+    for (int i = 0; i < 20; i++) {
+      digitalWrite(g, i % 2);
+      delay(500);
+    }
+    digitalWrite(g, LOW);
+    Serial.println(F("done"));
+  } else if (head == "stop") {
     scanning = false;
     Serial.println(F("scan stopped"));
   } else if (head == "scan") {
